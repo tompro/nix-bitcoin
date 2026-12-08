@@ -21,14 +21,12 @@
       # on open. The cdk-mintd module handles the one-time `config init`
       # automatically; for existing mints, back up the data dir before
       # deploying. See docs/migrations/v0.18.md in the cdk repo.
-      url = "github:cashubtc/cdk/v0.18.3";
+      url = "github:cashubtc/cdk/v0.18.7";
       inputs.flake-utils.follows = "flake-utils";
     };
     lnurl-mint = {
-      # Post-v0.13.1 main includes the cached-Python/CA-trust fixes (PR #79).
-      # Pin the commit until a release includes them; run the lnurl-mint
-      # scenarios when updating.
-      url = "github:lnurlcash/lnurl-mint/a1d8ea4b18d5bcc548e4b7285e8803d95f1fa413";
+      # This release includes the previously commit-pinned CA-trust fixes.
+      url = "github:lnurlcash/lnurl-mint/v0.14.0";
       flake = false;
     };
   };

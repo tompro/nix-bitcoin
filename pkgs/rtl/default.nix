@@ -1,43 +1,37 @@
 { lib
 , stdenvNoCC
-, nodejs_22
-, nodejs-slim_22
+, nodejs_24
+, nodejs-slim_24
 , fetchNodeModules
 , fetchurl
 , makeWrapper
 }:
-# RTL 0.15.15 requires the October 2026 Node.js security fixes.
-assert lib.assertMsg (lib.versionAtLeast nodejs-slim_22.version "22.23.4")
-  "RTL requires Node.js >= 22.23.4. Update nixpkgs or enable nix-bitcoin.useVersionLockedPkgs.";
+assert lib.assertMsg (lib.versionAtLeast nodejs-slim_24.version "24.22.3")
+  "RTL requires Node.js >= 24.22.3. Update nixpkgs or enable nix-bitcoin.useVersionLockedPkgs.";
 let self = stdenvNoCC.mkDerivation {
   pname = "rtl";
-  version = "0.15.16";
+  version = "0.15.18";
 
   src = fetchurl {
     url = "https://github.com/Ride-The-Lightning/RTL/archive/refs/tags/v${self.version}.tar.gz";
-    hash = "sha256-aVQzez5DE0UjZ1B2vBvclF8XqntuupXOUPawTFRzW1o=";
+    hash = "sha256-dHW4NlZvOECM8a7+dghZgw078HsNOmZfW8kf4Fv8LXU=";
   };
 
   patches = [
-    # A post-release advisory affects the shipped follow-redirects lock.
-    ./follow-redirects-security.patch
     # Synchronize the backup test with completed writes, not a fixed sleep.
     ./wait-for-backup-completion.patch
   ];
 
   passthru = {
-    nodejs = nodejs_22;
-    nodejsRuntime = nodejs-slim_22;
+    nodejs = nodejs_24;
+    nodejsRuntime = nodejs-slim_24;
 
     nodeModules = fetchNodeModules {
       inherit (self) src nodejs;
-      # Only the lock patch affects dependencies; keep test patches out of
-      # the fixed-output fetcher so its derivation and hash stay unchanged.
-      patches = [ ./follow-redirects-security.patch ];
       # TODO-EXTERNAL: Remove `npmFlags` when no longer required
       # See: https://github.com/Ride-The-Lightning/RTL/issues/1182
       npmFlags = "--legacy-peer-deps";
-      hash = "sha256-O2pXS07q0LQG6gHFkVt5p6fil7OR6AU+ZYCsQLyHsKI=";
+      hash = "sha256-XnAnIMkZyVjukeY64Sc0B9A57Hmu3gLS0DpKecv84n4=";
     };
   };
 

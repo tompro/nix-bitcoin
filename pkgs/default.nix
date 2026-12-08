@@ -12,17 +12,13 @@ in
 , lnurl-mint ? null
 }:
 let self = {
-  btcpayserver = pkgs.callPackage ./btcpayserver { };
+  # Expose the same Core derivation through packages.<system> and the module.
+  inherit (self.pinned) bitcoind;
+  inherit (pkgsUnstable) btcpayserver clightning fulcrum lnd;
   clightning-rest = pkgs.callPackage ./clightning-rest { inherit (self) fetchNodeModules; };
-  # Pinned clightning with security fixes not yet available in nixpkgs.
-  # See ./clightning for details.
-  clightning = pkgs.callPackage ./clightning { };
   clightning-plugins = pkgs.lib.recurseIntoAttrs (import ./clightning-plugins pkgs self.nbPython3Packages);
   clnrest = pkgs.callPackage ./clnrest { inherit (self.pinned) clightning; };
-  fulcrum = pkgsUnstable.callPackage ./fulcrum { };
   joinmarket = pkgs.callPackage ./joinmarket { inherit (self) nbPython3PackagesJoinmarket; };
-  # Tag-only LND update not yet available in the pinned nixpkgs.
-  lnd = pkgsUnstable.callPackage ./lnd { };
   lndinit = pkgs.callPackage ./lndinit { };
   liquid-swap = pkgs.python3Packages.callPackage ./liquid-swap { };
   nbxplorer = pkgs.callPackage ./nbxplorer { };
@@ -56,7 +52,7 @@ let self = {
   nixops19_09 = pkgs.callPackage ./nixops { };
 
   pinned = import ./pinned.nix pkgs pkgsUnstable // {
-    inherit (self) btcpayserver clightning fulcrum lnd nbxplorer;
+    inherit (self) nbxplorer;
   };
 
   modulesPkgs = self // self.pinned;
