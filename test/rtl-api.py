@@ -73,8 +73,9 @@ assert {implementation_of(node) for node in nodes} >= {"LND", "CLN"}
 selected = {}
 for session, implementation in [(first, "LND"), (second, "CLN")]:
     index = next(node["index"] for node in nodes if implementation_of(node) == implementation)
-    status, body = session.request(f"/api/conf/updateSelNode/{index}/-1")
-    assert status == 200, body
+    # RTL 0.15.18 switches nodes via CSRF-protected POST; GET can serve the SPA.
+    status, body = session.request(f"/api/conf/updateSelNode/{index}/-1", {})
+    assert status == 200 and isinstance(body, dict) and body.get("index") == index, body
     selected[implementation] = index
 
 # Switching one session must not redirect another session's node requests.
@@ -85,7 +86,7 @@ assert first.request("/api/cln/getinfo")[0] == 409
 assert second.request("/api/lnd/getinfo")[0] == 409
 assert first.request("/api/conf")[1]["selectedNodeIndex"] == selected["LND"]
 assert second.request("/api/conf")[1]["selectedNodeIndex"] == selected["CLN"]
-assert first.request("/api/conf/updateSelNode/999/-1")[0] == 404
+assert first.request("/api/conf/updateSelNode/999/-1", {})[0] == 404
 assert Session(base_url).request("/api/conf")[0] == 200
 assert first.request("/api/authenticate/logout", {}, csrf=False)[0] == 403
 assert first.request("/api/authenticate/logout", {}) == (200, {"loggedout": True})

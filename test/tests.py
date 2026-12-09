@@ -391,24 +391,16 @@ def _():
     assert_running("lnurl-mint")
     wait_for_open_port(ip("lnurl-mint"), 8111)
 
-    # the LUD-06 payRequest is served
-    machine.wait_until_succeeds(
-        f"curl -fsS http://{ip('lnurl-mint')}:8111/.well-known/lnurlp/_ | jq -e .withdrawLink"
-    )
-    # Verify effective fees, not just service startup. The CLN scenario
-    # uses nonzero PPM/address fees to catch configuration-schema drift.
-    pay_request = json.loads(succeed(
+    # Wait for the HTTP endpoint, then assert the v0.14 discovery schema
+    # once so a field mismatch reports the response instead of timing out.
+    pay_request = json.loads(machine.wait_until_succeeds(
         f"curl -fsS http://{ip('lnurl-mint')}:8111/.well-known/lnurlp/_"
     ))
+    cash = pay_request.get("lnurlcash", {})
+    assert cash.get("withdrawLink", "").endswith("/w"), pay_request
+    # Address registration fees are quoted on registration, not discovery.
     fees = test_data["lnurl-mint-fees"]
-    fee_entry = f"Mint fees: {fees['baseMsat']},{fees['percentPpm']}"
-    if fees["addressMsat"]:
-        fee_entry += f",{fees['addressMsat']}"
-    metadata = json.loads(pay_request["metadata"])
-    if any(fees.values()):
-        assert ["text/plain", fee_entry] in metadata, metadata
-    else:
-        assert not any(value.startswith("Mint fees: ") for _, value in metadata), metadata
+    assert cash.get("fees") == {"base_msat": fees["baseMsat"], "ppm": fees["percentPpm"]}, pay_request
 
     # the callback reaches the funding source and returns a real invoice -
     # the end-to-end proof the backend wiring works (for cln, that the
