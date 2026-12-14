@@ -12,7 +12,10 @@ let
     sha256 = locked.narHash;
   };
 
-  lockedInputs = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes;
+  lock = builtins.fromJSON (builtins.readFile ../flake.lock);
+  # Node names need not match input names (CDK also has nixpkgs inputs).
+  rootInputs = lock.nodes.${lock.root}.inputs;
+  lockedInputs = builtins.mapAttrs (_: node: lock.nodes.${node}) rootInputs;
 in
 {
   nixpkgs = fetch lockedInputs.nixpkgs;
