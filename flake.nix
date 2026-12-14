@@ -21,7 +21,9 @@
       # on open. The cdk-mintd module handles the one-time `config init`
       # automatically; for existing mints, back up the data dir before
       # deploying. See docs/migrations/v0.18.md in the cdk repo.
-      url = "github:cashubtc/cdk/v0.18.7";
+      url = "github:cashubtc/cdk/v0.18.8";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs-unstable.follows = "nixpkgs-unstable";
       inputs.flake-utils.follows = "flake-utils";
     };
     lnurl-mint = {

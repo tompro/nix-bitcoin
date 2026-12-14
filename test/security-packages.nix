@@ -18,6 +18,9 @@ let
       assert lib.all (pkg: lib.any (p: lib.versionAtLeast (p.version or "0") "10.0.405"
         && lib.hasPrefix "dotnet-sdk" (p.pname or "")) pkg.nativeBuildInputs)
         [ packages.nbxplorer packages.btcpayserver ];
+      assert lib.versionAtLeast packages.btcpayserver.version "2.5.0";
+      assert lib.any (dep: dep.pname or "" == "fastapi" && lib.versionAtLeast dep.version "0.163.2")
+        packages.lnurl-mint.dependencies;
       assert packages.pinned.btcpayserver == packages.btcpayserver;
       assert config.nix-bitcoin.pkgs.btcpayserver == packages.btcpayserver;
       assert lib.versionAtLeast packages.clightning.version "26.06.10";
@@ -29,6 +32,7 @@ let
       assert lib.versionAtLeast packages.lnd.go.version "1.27.5";
       assert lib.versionAtLeast packages.nbxplorer.version "2.6.24";
       assert lib.versionAtLeast packages.rtl.version "0.15.18";
-      assert lib.versionAtLeast packages.mempool-backend.nodejsRuntime.version "26.12.1";
+      assert lib.versionAtLeast packages.mempool-backend.nodejsRuntime.version "26.15.0";
+      assert lib.versionAtLeast flake.inputs.cdk.packages.${system}.cdk-mintd-static.version "0.18.8";
       true;
 in { packages = assert lib.all checkSystem flake.lib.supportedSystems; true; }
