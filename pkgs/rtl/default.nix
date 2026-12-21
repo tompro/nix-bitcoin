@@ -6,8 +6,8 @@
 , fetchurl
 , makeWrapper
 }:
-assert lib.assertMsg (lib.versionAtLeast nodejs-slim_24.version "24.22.3")
-  "RTL requires Node.js >= 24.22.3. Update nixpkgs or enable nix-bitcoin.useVersionLockedPkgs.";
+assert lib.assertMsg (lib.versionAtLeast nodejs-slim_24.version "24.24.0")
+  "RTL requires Node.js >= 24.24.0. Update nixpkgs or enable nix-bitcoin.useVersionLockedPkgs.";
 let self = stdenvNoCC.mkDerivation {
   pname = "rtl";
   version = "0.15.18";

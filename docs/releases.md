@@ -55,13 +55,29 @@ signatures and migration of the legacy updater would be a separate security
 change. GitHub publication and Nix content hashes do not replace independent
 maintainer-signature verification.
 
-## LND 0.21.8 tag update
+## December 2026 payment service updates
 
-LND is pinned to the signed `v0.21.8-beta` tag, ahead of a published GitHub
-release. Back up wallet/channel state before deploying and review the
-[upstream notes](https://github.com/lightningnetwork/lnd/blob/v0.21.8-beta/docs/release-notes/release-notes-0.21.8.md).
-In particular, funding publication errors now retain pending channels for
-recovery; permanently unpublishable transactions may require manual cleanup.
+Before activating, verify wallet recovery material and current channel backups.
+Rehearse upgrades on isolated test nodes. Never start a second copy of a live
+Lightning node or roll back to stale channel state.
+
+- [LND 0.22.0-beta](https://lightning.engineering/posts/2026-12-18-lnd-0.22-launch/)
+  includes critical fixes. The announcement ends security updates for 0.21.
+  Keep the existing wallet backend. Native SQL users skipping migrations must
+  create `offers` and `bolt12_invoices` before startup. Do not downgrade a
+  migrated database to 0.21, even via a NixOS generation rollback. Review the
+  [database and breaking changes](https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#database).
+- Core Lightning and clnrest stay on the 26.06 line. [26.06.11](https://github.com/ElementsProject/lightning/releases/tag/v26.06.11)
+  changes the websocket rune permission to `clnrest-notifications` and requires
+  an unrestricted rune for `clnrest-register-path`. Review clients rather than
+  broadening their permissions. [26.06.12](https://github.com/ElementsProject/lightning/releases/tag/v26.06.12)
+  also fixes excessive memory use on restart. Do not edit the database.
+- [BTCPay Server 2.5.1](https://github.com/btcpayserver/btcpayserver/releases/tag/v2.5.1)
+  requires both payout management and pull-payment creation permissions to reset
+  in-progress payouts. Test checkout, notifications and preimage visibility before
+  and after settlement. Deploy NBXplorer 2.6.27 alongside it for wallet fee rounding.
+  Verify the running version and upgrade history. For hosts previously running
+  2.4.1 or earlier, follow the [upstream incident guidance](https://blog.btcpayserver.org/security-advisory-btcpay-server-2-4-2/).
 
 With LND enabled, the module also defaults to disabling host MPTCP and sets
 `GODEBUG=multipathtcp=0` for LND, including in isolated network namespaces.

@@ -27,10 +27,41 @@ let
   self = {
   # Expose the same Core derivation through packages.<system> and the module.
   inherit (self.pinned) bitcoind;
-  inherit (pkgsUnstable) clightning fulcrum;
-  btcpayserver = pkgsUnstable.btcpayserver.override { dotnetCorePackages = servicedDotnet pkgsUnstable; };
-  lnd = if pkgs.lib.versionAtLeast pkgsUnstable.lnd.go.version "1.27.5" then pkgsUnstable.lnd else
-    pkgsUnstable.lnd.override { buildGoModule = pkgsUnstable.buildGoModule.override { go = servicedGo; }; };
+  inherit (pkgsUnstable) fulcrum;
+  clightning = pkgsUnstable.clightning.overrideAttrs (final: _: {
+    version = "26.06.12";
+    src = pkgsUnstable.fetchurl {
+      url = "https://github.com/ElementsProject/lightning/releases/download/v${final.version}/clightning-v${final.version}.zip";
+      hash = "sha256-e4XJ8WT0X386mEmj9dIbZMq5HbunpR95Lcyq2REiJK0=";
+    };
+  });
+  btcpayserver = pkgsUnstable.btcpayserver.override {
+    dotnetCorePackages = servicedDotnet pkgsUnstable;
+    # Set nugetDeps before buildDotnetModule constructs the offline feed.
+    buildDotnetModule = args: pkgsUnstable.buildDotnetModule (args // rec {
+      version = "2.5.1";
+      src = pkgsUnstable.fetchFromGitHub {
+        owner = "btcpayserver";
+        repo = "btcpayserver";
+        tag = "v${version}";
+        hash = "sha256-0eARDp5idfZewDJf1MlZPSptF/p/XSxhAF8GhvQc1yo=";
+      };
+      nugetDeps = ./btcpayserver/deps.json;
+      meta = args.meta // { changelog = "https://github.com/btcpayserver/btcpayserver/blob/v${version}/Changelog.md"; };
+    });
+  };
+  lnd = (if pkgs.lib.versionAtLeast pkgsUnstable.lnd.go.version "1.27.5" then pkgsUnstable.lnd else
+    pkgsUnstable.lnd.override { buildGoModule = pkgsUnstable.buildGoModule.override { go = servicedGo; }; }
+  ).overrideAttrs (final: _: {
+    version = "0.22.0-beta";
+    src = pkgsUnstable.fetchFromGitHub {
+      owner = "lightningnetwork";
+      repo = "lnd";
+      tag = "v${final.version}";
+      hash = "sha256-I3NXlnjxgozpyczg9eQq8YtwujL0eNlQ9KPBdKs3DxI=";
+    };
+    vendorHash = "sha256-Mo4zI5q0yzo0GxTxUCDUqivDZ0YWTB0Y7IpjuoQ+Urc=";
+  });
   clightning-rest = pkgs.callPackage ./clightning-rest { inherit (self) fetchNodeModules; };
   clightning-plugins = pkgs.lib.recurseIntoAttrs (import ./clightning-plugins pkgs self.nbPython3Packages);
   clnrest = pkgs.callPackage ./clnrest { inherit (self.pinned) clightning; };
@@ -38,7 +69,19 @@ let
   lndinit = pkgs.callPackage ./lndinit { };
   liquid-swap = pkgs.python3Packages.callPackage ./liquid-swap { };
   nbxplorer = pkgs.callPackage ./nbxplorer { dotnetCorePackages = servicedDotnet pkgs; };
-  rtl = pkgs.callPackage ./rtl { inherit (self) fetchNodeModules; };
+  rtl = pkgs.callPackage ./rtl rec {
+    inherit (self) fetchNodeModules;
+    # Backport nixpkgs #599757 for RTL only, including its build-time npm.
+    nodejs-slim_24 = if pkgs.lib.versionAtLeast pkgs.nodejs-slim_24.version "24.24.0"
+      then pkgs.nodejs-slim_24 else pkgs.nodejs-slim_24.overrideAttrs (final: _: {
+        version = "24.24.0";
+        src = pkgs.fetchurl {
+          url = "https://nodejs.org/dist/v${final.version}/node-v${final.version}.tar.xz";
+          sha256 = "8ee4652b61182ed3770d20d2d2e3ac9cdab571328ebd3f0289359ae2392fbbdd";
+        };
+      });
+    nodejs_24 = pkgs.nodejs_24.override { nodejs-slim = nodejs-slim_24; };
+  };
   inherit (pkgs.callPackage ./mempool { inherit (self) fetchNodeModules; })
     mempool-backend
     mempool-frontend
@@ -68,7 +111,7 @@ let
   nixops19_09 = pkgs.callPackage ./nixops { };
 
   pinned = import ./pinned.nix pkgs pkgsUnstable // {
-    inherit (self) btcpayserver lnd nbxplorer;
+    inherit (self) btcpayserver clightning lnd nbxplorer;
   };
 
   modulesPkgs = self // self.pinned;

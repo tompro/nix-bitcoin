@@ -28,7 +28,7 @@ in {
       packages = flake.legacyPackages.x86_64-linux;
       config = evaluate {};
     in
-    assert lib.versionAtLeast packages.lnd.version "0.21.8-beta";
+    assert lib.versionAtLeast packages.lnd.version "0.22.0-beta";
     assert config.services.lnd.package == packages.pinned.lnd;
     assert config.services.lnd.package == packages.lnd;
     true;

@@ -1,16 +1,16 @@
 { lib, buildDotnetModule, fetchFromGitHub, dotnetCorePackages }:
 
 # Keep authentication hardening and Bitcoin Core 30+ compatibility fixes until
-# nixpkgs catches up: https://github.com/dgarage/NBXplorer/compare/v2.6.10...v2.6.24
+# nixpkgs catches up: https://github.com/dgarage/NBXplorer/compare/v2.6.10...v2.6.27
 buildDotnetModule rec {
   pname = "nbxplorer";
-  version = "2.6.24";
+  version = "2.6.27";
 
   src = fetchFromGitHub {
     owner = "dgarage";
     repo = "NBXplorer";
     tag = "v${version}";
-    hash = "sha256-zkxnHvfPRBfNybW58jkuyy6gTp93/qvgTL4pCHg29/s=";
+    hash = "sha256-+mNBbqAtf1GFryg1/W1WZTOVwl6AuvigiSR56I3hlmY=";
   };
 
   projectFile = "NBXplorer/NBXplorer.csproj";

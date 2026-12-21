@@ -11,7 +11,7 @@ rustPlatform.buildRustPackage rec {
 
   inherit (clightning) src;
 
-  # Refresh when updating the shared Core Lightning source.
+  # Recomputed for the shared v26.06.12 source (unchanged from v26.06.10).
   cargoHash = "sha256-9XUW3exDOJ2WrtMXQysOI1R+jl6unLPHAO4pox8wUoA=";
 
   depsExtraArgs = {
