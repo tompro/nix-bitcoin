@@ -28,14 +28,12 @@ systemctl show bitcoind
 
 # LND: Linux kernel MPTCP mitigation
 
-The pinned [LND v0.21.8-beta tag](https://github.com/lightningnetwork/lnd/tree/v0.21.8-beta)
+The pinned [LND v0.22.0-beta release](https://github.com/lightningnetwork/lnd/releases/tag/v0.22.0-beta)
 includes the MPTCP listener mitigation introduced in
 [v0.21.6-beta for CVE-2026-98432](https://github.com/lightningnetwork/lnd/releases/tag/v0.21.6-beta).
-This is a Linux kernel TCP vulnerability, not an LND protocol bug. The 0.21.8
-tag is available before a published GitHub release; its
-[release notes](https://github.com/lightningnetwork/lnd/blob/v0.21.8-beta/docs/release-notes/release-notes-0.21.8.md)
-also describe channel recovery, forwarding replay, and sweep correctness fixes.
-Back up wallet/channel state before upgrading.
+This is a Linux kernel TCP vulnerability, not an LND protocol bug.
+Review the [database and backup requirements](releases.md#december-2026-payment-service-updates)
+before upgrading.
 
 When `services.lnd.enable = true`, nix-bitcoin also defaults to:
 
@@ -642,6 +640,11 @@ admin macaroon - scope it down (see the lnurl-mint README) to
 `invoices:write invoices:read offchain:write offchain:read message:write
 info:read`. For cln, the module mints its own rune on first start, already
 restricted to just the methods lnurl-mint calls.
+
+Keep the Lightning REST endpoint trusted and authenticated. If overriding the
+funding source, verify its TLS certificate and do not route requests through
+untrusted proxies. The mint's HTTPX client can exhaust resources decoding a
+malicious backend response ([CVE-2026-142229](https://osv.dev/vulnerability/CVE-2026-142229)).
 
 Since v0.4.0, LUD-25 comment protection is mandatory: a settled mint's
 `preimage` is no longer the bearer note's spend secret, so the LUD-21
